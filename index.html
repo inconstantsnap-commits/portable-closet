@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Portable Closet — body sliders + a wardrobe for your Muse</title>
+<style>
+  :root { --bg:#f6f3ee; --card:#fff; --ink:#26221d; --muted:#6f675c; --line:#e3ddd2; --accent:#b3392e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:20px 16px 4px; max-width:1060px; margin:0 auto; }
+  h1 { margin:0 0 4px; font-size:26px; }
+  header p { margin:0; color:var(--muted); max-width:65ch; }
+  main { max-width:1060px; margin:0 auto; padding:16px; display:grid; grid-template-columns:320px 1fr; gap:16px; }
+  @media (max-width:760px){ main{ grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .stage { position:sticky; top:12px; text-align:center; }
+  .stage svg { width:100%; max-width:280px; height:auto; }
+  .caption { color:var(--muted); font-size:13px; margin-top:6px; }
+  .slider-row { margin:10px 0; }
+  .slider-row label { display:flex; justify-content:space-between; font-size:14px; font-weight:600; }
+  .slider-row label span { color:var(--muted); font-weight:400; }
+  input[type=range]{ width:100%; accent-color:var(--accent); }
+  .picker { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 2px; }
+  .picker button { border:1px solid var(--line); background:#faf8f4; border-radius:999px; padding:5px 10px; font-size:13px; cursor:pointer; }
+  .picker button[aria-pressed=true]{ background:var(--accent); color:#fff; border-color:var(--accent); }
+  .picker button.sw { width:26px; height:26px; border-radius:50%; padding:0; }
+  .picker button.sw[aria-pressed=true]{ box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+  .wrow { margin:12px 0; }
+  .wlabel { font-size:14px; font-weight:600; margin-bottom:2px; }
+  textarea { width:100%; min-height:120px; border:1px solid var(--line); border-radius:10px; padding:10px; font:14px/1.5 system-ui,sans-serif; background:#fdfcf9; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .btn { border:1px solid var(--line); background:#faf8f4; border-radius:10px; padding:8px 14px; font-size:14px; cursor:pointer; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .presets { margin-top:12px; font-size:14px; }
+  .presets div { display:flex; justify-content:space-between; padding:6px 0; border-top:1px solid var(--line); }
+  .presets button { border:none; background:none; color:var(--accent); cursor:pointer; font-size:13px; }
+  h2 { font-size:16px; margin:4px 0 8px; }
+  .note { color:var(--muted); font-size:13px; margin-top:10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>The Portable Closet</h1>
+  <p>Body sliders <em>plus</em> a wardrobe. Dial her shape, dress her from the rack, then copy the whole spec — body and outfit in one paragraph — and paste it to your Muse. She reads it back and renders from it. Full guide: see the README in this repo.</p>
+</header>
+<main>
+  <section class="card stage">
+    <svg id="fig" viewBox="0 0 200 340" role="img" aria-label="Figure that reshapes with the sliders and wears the chosen outfit">
+      <defs>
+        <clipPath id="clipTop"><path id="clipTopPath"/></clipPath>
+        <clipPath id="clipDress"><path id="clipDressPath"/></clipPath>
+        <clipPath id="clipSkirt"><path id="clipSkirtPath"/></clipPath>
+      </defs>
+      <g id="bodyAll">
+        <g id="hairBack"></g>
+        <path id="skinLegs"></path>
+        <path id="bottomPath"></path>
+        <path id="skirtPath"></path>
+        <g clip-path="url(#clipSkirt)"><g id="skirtDetail"></g></g>
+        <g id="bottomDetail"></g>
+        <g id="shoesG"></g>
+        <path id="dressPath"></path>
+        <g clip-path="url(#clipDress)"><g id="dressDetail"></g></g>
+        <path id="topPath"></path>
+        <g clip-path="url(#clipTop)"><g id="topDetail"></g></g>
+        <g id="toteG"></g>
+        <path id="armSkinL"></path>
+        <path id="armSkinR"></path>
+        <path id="sleeveL"></path>
+        <path id="sleeveR"></path>
+        <circle id="handL" r="5"></circle>
+        <circle id="handR" r="5"></circle>
+        <g id="beltG"></g>
+        <circle id="head" r="17" cx="100" cy="34"></circle>
+        <g id="hairFront"></g>
+        <g fill="none" stroke="#1c1a17" stroke-width="2">
+          <circle cx="93" cy="34" r="6.5"></circle>
+          <circle cx="107" cy="34" r="6.5"></circle>
+          <path d="M99.5 34 h1"></path>
+        </g>
+        <circle cx="90" cy="30" r="1.4" fill="#1c1a17"></circle>
+        <circle cx="104" cy="30" r="1.4" fill="#1c1a17"></circle>
+        <path d="M95 43 q5 3 10 0" stroke="#8a4a3a" stroke-width="1.6" fill="none" stroke-linecap="round"></path>
+        <g id="scarfG"></g>
+        <g id="necklaceG"></g>
+        <g id="hatG"></g>
+        <circle id="earL" cx="82" cy="40" r="2" fill="none" stroke="#c9a227" stroke-width="1.4"></circle>
+        <circle id="earR" cx="118" cy="40" r="2" fill="none" stroke="#c9a227" stroke-width="1.4"></circle>
+      </g>
+    </svg>
+    <div class="caption" id="caption"></div>
+  </section>
+  <section>
+    <div class="card">
+      <h2>Body</h2>
+      <div class="wlabel">Ethnicity</div>
+      <div class="picker" id="ethPicker"></div>
+      <div id="sliders"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Wardrobe</h2>
+      <div class="wrow"><div class="wlabel">Hair style</div><div class="picker" id="pkHairStyle"></div></div>
+      <div class="wrow"><div class="wlabel">Hair color <span id="hairColorName" style="color:var(--muted); font-weight:400"></span></div><div class="picker" id="pkHairColor"></div></div>
+      <div class="wrow" id="rowTop"><div class="wlabel">Top</div><div class="picker" id="pkTop"></div></div>
+      <div class="wrow" id="rowBottom"><div class="wlabel">Bottom</div><div class="picker" id="pkBottom"></div></div>
+      <div class="wrow"><div class="wlabel">Dress</div><div class="picker" id="pkDress"></div></div>
+      <div class="wrow"><div class="wlabel">Shoes</div><div class="picker" id="pkShoes"></div></div>
+      <div class="wrow"><div class="wlabel">Accessories</div><div class="picker" id="pkAcc"></div></div>
+      <p class="note">Picking a dress hides the top and bottom; picking a top or a bottom clears the dress. Hats sit over any hairstyle, and she keeps her glasses.</p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Spec</h2>
+      <textarea id="spec" readonly></textarea>
+      <div class="row">
+        <button class="btn primary" id="copyBtn">Copy spec</button>
+        <button class="btn" id="resetBtn">Reset</button>
+        <button class="btn" id="saveBtn">Save as preset</button>
+      </div>
+      <div class="presets" id="presets"></div>
+      <p class="note">Portable edition: there is no server and no “send” — the spec travels by clipboard, and your Muse does the rest. Presets are kept in this browser only.</p>
+    </div>
+  </section>
+</main>
+<script>
+const BANDS = {
+  height:   ["petite and short","short","average height","tall","very tall"],
+  build:    ["a very slender, slight build","a slim build","a medium build","a solid, fuller build","a heavy, broad build"],
+  chest:    ["a completely flat chest, the top hanging straight with no bust curve at all","a nearly flat chest with only the faintest curve","a modest bust","a full bust","a full, prominent bust"],
+  waist:    ["a very narrow, pinched waist","a narrow, defined waist","a natural, defined waist","a soft, fuller waist","a wide waist with little definition"],
+  hips:     ["narrow, straight hips","narrow hips","balanced, average hips","wide hips","very wide hips"],
+  shoulders:["narrow, sloping shoulders","narrow shoulders","average shoulders","broad shoulders","very broad shoulders"],
+  thighs:   ["very slim thighs","slim thighs","average thighs","full thighs","very thick, powerful thighs"]
+};
+const SKIN = ["fair skin","light skin","medium skin","medium brown skin","deep brown skin"];
+const SKIN_FILL = ["#f6ddc8","#eec39f","#d69c66","#a96b3f","#6f4125"];
+const ETH = {
+  "white":            {label:"White",            open:"adult white woman in her late 20s",            hair:"#3a2a20", tone:15, style:"wavy",     colorName:"dark-brown", hairVerbatim:"tousled shoulder-length dark-brown wavy hair", tail:"warm brown eyes, freckles across her nose and cheeks"},
+  "black":            {label:"Black",            open:"adult Black woman in her late 20s",            hair:"#17110d", tone:85, style:"coily",    colorName:"dark",       hairVerbatim:"shoulder-length dark coily hair",              tail:"dark brown eyes"},
+  "south-asian":      {label:"South Asian",      open:"adult South Asian woman in her late 20s",      hair:"#1d130c", tone:60, style:"wavy",     colorName:"black",      hairVerbatim:"shoulder-length black wavy hair",              tail:"dark brown eyes"},
+  "east-asian":       {label:"East Asian",       open:"adult East Asian woman in her late 20s",       hair:"#17110d", tone:30, style:"straight", colorName:"black",      hairVerbatim:"shoulder-length straight black hair",          tail:"dark brown eyes"},
+  "southeast-asian":  {label:"Southeast Asian",  open:"adult Southeast Asian woman in her late 20s",  hair:"#241610", tone:70, style:"wavy",     colorName:"dark-brown", hairVerbatim:"shoulder-length dark-brown wavy hair",         tail:"dark brown eyes"},
+  "hispanic-latina":  {label:"Hispanic / Latina",open:"adult Hispanic woman in her late 20s",         hair:"#241610", tone:50, style:"wavy",     colorName:"dark-brown", hairVerbatim:"shoulder-length dark-brown wavy hair",         tail:"dark brown eyes"},
+  "middle-eastern":   {label:"Middle Eastern",   open:"adult Middle Eastern woman in her late 20s",   hair:"#1d130c", tone:45, style:"wavy",     colorName:"dark-brown", hairVerbatim:"shoulder-length dark-brown wavy hair",         tail:"dark brown eyes"},
+  "indigenous":       {label:"Indigenous",       open:"adult Indigenous woman in her late 20s",       hair:"#17110d", tone:55, style:"straight", colorName:"black",      hairVerbatim:"shoulder-length straight black hair",          tail:"dark brown eyes"},
+  "pacific-islander": {label:"Pacific Islander", open:"adult Pacific Islander woman in her late 20s", hair:"#17110d", tone:65, style:"wavy",     colorName:"dark",       hairVerbatim:"shoulder-length dark wavy hair",               tail:"dark brown eyes"},
+  "mixed":            {label:"Mixed",            open:"adult mixed-race woman in her late 20s",       hair:"#2c1c12", tone:45, style:"wavy",     colorName:"dark-brown", hairVerbatim:"shoulder-length dark-brown wavy hair",         tail:"dark brown eyes"}
+};
+const SLIDERS = [
+  ["height","Height"],["build","Build"],["chest","Chest"],["waist","Waist"],
+  ["hips","Hips"],["shoulders","Shoulders"],["thighs","Thighs"],["skinTone","Skin tone"]
+];
+const HAIR_STYLES = [
+  {key:"wavy", label:"Wavy"}, {key:"straight", label:"Straight"}, {key:"coily", label:"Coily"},
+  {key:"ponytail", label:"Ponytail"}, {key:"bun", label:"Bun"}
+];
+const HAIR_COLORS = [
+  {name:"black", hex:"#17110d"}, {name:"dark-brown", hex:"#3a2a20"}, {name:"brown", hex:"#6b4429"},
+  {name:"blonde", hex:"#d9a94e"}, {name:"red", hex:"#a03d1e"}, {name:"gray", hex:"#9a958c"}
+];
+const TOPS = [
+  {key:"red",    label:"Red long-sleeve top", phrase:"fitted long-sleeve red top",       fill:"#b3392e", sleeve:"long",  sw:1,    dy:0},
+  {key:"blouse", label:"White blouse",        phrase:"white blouse",                     fill:"#f4efe4", sleeve:"long",  sw:1,    dy:0},
+  {key:"tee",    label:"Striped t-shirt",     phrase:"striped t-shirt",                  fill:"#ece7db", sleeve:"short", sw:1,    dy:0},
+  {key:"sweater",label:"Purple sweater",      phrase:"fitted purple sweater",            fill:"#6b4a8a", sleeve:"long",  sw:1.07, dy:0},
+  {key:"jacket", label:"Denim jacket + tee",  phrase:"denim jacket over a white t-shirt",fill:"#3d5a80", sleeve:"long",  sw:1,    dy:0},
+  {key:"tank",   label:"Dark tank top",       phrase:"dark tank top",                    fill:"#2e2a26", sleeve:"none",  sw:0.78, dy:10}
+];
+const BOTTOMS = [
+  {key:"jeans",      label:"Blue jeans",       phrase:"blue jeans"},
+  {key:"leggings",   label:"Black leggings",   phrase:"black leggings"},
+  {key:"khaki",      label:"Khaki pants",      phrase:"khaki pants"},
+  {key:"plaid",      label:"Long plaid skirt", phrase:"long plaid skirt"},
+  {key:"denimskirt", label:"Long denim skirt", phrase:"long denim skirt"},
+  {key:"shorts",     label:"Mid-thigh shorts", phrase:"mid-thigh shorts"}
+];
+const DRESSES = [
+  {key:"none",        label:"None"},
+  {key:"bluemaxi",    label:"Blue maxi dress",   phrase:"blue maxi dress",          fill:"#33526e", sleeve:"long", hem:312, flare:26},
+  {key:"redwrap",     label:"Red wrap dress",    phrase:"red wrap dress",           fill:"#a02c22", sleeve:"long", hem:240, flare:14},
+  {key:"sundress",    label:"Floral sundress",   phrase:"floral below-knee sundress",fill:"#e8dcc0", sleeve:"none", hem:252, flare:18},
+  {key:"gown",        label:"Black evening gown",phrase:"black evening gown",       fill:"#232028", sleeve:"none", hem:316, flare:34},
+  {key:"purpledress", label:"Purple dress",      phrase:"purple dress",             fill:"#6b4a8a", sleeve:"short",hem:235, flare:16}
+];
+const SHOES = [
+  {key:"sneakers", label:"White sneakers", phrase:"white sneakers"},
+  {key:"flats",    label:"Black flats",    phrase:"black flats"},
+  {key:"boots",    label:"Brown boots",    phrase:"brown boots"},
+  {key:"sandals",  label:"Sandals",       phrase:"sandals"}
+];
+const ACCESSORIES = [
+  {key:"earrings",  label:"Gold hoop earrings", phrase:"gold hoop earrings"},
+  {key:"necklace",  label:"Pearl necklace",    phrase:"pearl necklace"},
+  {key:"scarf",     label:"Scarf",             phrase:"scarf"},
+  {key:"sunhat",    label:"Sun hat",           phrase:"sun hat"},
+  {key:"cowboyhat", label:"Cowboy hat",        phrase:"cowboy hat"},
+  {key:"tote",      label:"Tote bag",          phrase:"tote bag"},
+  {key:"belt",      label:"Belt",              phrase:"leather belt"}
+];
+const DEFAULTS = {height:50, build:50, chest:24, waist:45, hips:55, shoulders:50, thighs:50, skinTone:15,
+  ethnicity:"white", hairStyle:"wavy", hairColor:null, hairColorName:"dark-brown",
+  top:"red", bottom:"jeans", dress:"none", shoes:"sneakers", accessories:["earrings"]};
+let S = {...DEFAULTS, accessories:[...DEFAULTS.accessories]};
+const $ = id => document.getElementById(id);
+const band = v => Math.min(4, Math.floor(v/20));
+const byKey = (list,key) => list.find(o=>o.key===key);
+const cloneState = st => ({...st, accessories:[...(st.accessories||["earrings"]) ]});
+
+function hairPhrase(){
+  const e = ETH[S.ethnicity];
+  if(S.hairStyle===e.style && S.hairColorName===e.colorName) return e.hairVerbatim;
+  const c = S.hairColorName;
+  if(S.hairStyle==="ponytail") return c + " hair in a high ponytail";
+  if(S.hairStyle==="bun") return c + " hair in a neat bun";
+  return "shoulder-length " + c + " " + S.hairStyle + " hair";
+}
+function outfitPhrase(){
+  const parts = [];
+  if(S.dress!=="none"){ parts.push(byKey(DRESSES,S.dress).phrase); }
+  else { parts.push(byKey(TOPS,S.top).phrase, byKey(BOTTOMS,S.bottom).phrase); }
+  parts.push(byKey(SHOES,S.shoes).phrase);
+  ACCESSORIES.forEach(a=>{ if(S.accessories.includes(a.key)) parts.push(a.phrase); });
+  return parts.join(", ");
+}
+function specText(){
+  const e = ETH[S.ethnicity];
+  const skinPhrase = S.ethnicity==="white" && S.skinTone<20
+    ? "fair skin with freckles across her nose and cheeks" : SKIN[band(S.skinTone)];
+  const parts = [
+    e.open, skinPhrase, hairPhrase() + ", " + e.tail,
+    "black-rimmed glasses, gentle smile",
+    BANDS.height[band(S.height)], BANDS.build[band(S.build)], BANDS.chest[band(S.chest)],
+    BANDS.waist[band(S.waist)], BANDS.hips[band(S.hips)], BANDS.shoulders[band(S.shoulders)],
+    BANDS.thighs[band(S.thighs)],
+    outfitPhrase(),
+    "standing relaxed against a plain light wall, soft daylight, full body"
+  ];
+  return parts.join(", ");
+}
+function hairSVG(F){
+  const cx=100;
+  const cap = `M ${cx-17} 30 Q ${cx-16} 13 ${cx} 13 Q ${cx+16} 13 ${cx+17} 30 Q ${cx+8} 22 ${cx} 22 Q ${cx-8} 22 ${cx-17} 30 Z`;
+  const blob = (bot,inner) => `M ${cx-19} ${bot} Q ${cx-22} 10 ${cx} 10 Q ${cx+22} 10 ${cx+19} ${bot} Q ${cx+12} 34 ${cx+11} 26 Q ${cx} 18 ${cx-11} 26 Q ${cx-12} 34 ${cx-19} ${bot} Z`;
+  switch(S.hairStyle){
+    case "straight": return {
+      back:`<path d="M ${cx-22} 80 C ${cx-26} 30 ${cx-20} 8 ${cx} 8 C ${cx+20} 8 ${cx+26} 30 ${cx+22} 80 C ${cx+10} 84 ${cx-10} 84 ${cx-22} 80 Z" fill="${F}"/>`,
+      front:`<path d="M ${cx-17} 34 Q ${cx-17} 12 ${cx} 12 Q ${cx+17} 12 ${cx+17} 34 Q ${cx+9} 25 ${cx} 25 Q ${cx-9} 25 ${cx-17} 34 Z" fill="${F}"/>`};
+    case "coily": {
+      const backC = [[83,26,8],[81,40,7.5],[85,15,8],[95,10,8],[106,10,8],[116,15,8],[119,27,8],[118,41,7.5],[100,20,9]];
+      const frontC = [[89,17,6.5],[100,13,7],[111,17,6.5]];
+      return {
+        back: backC.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${F}"/>`).join(""),
+        front: frontC.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${F}"/>`).join("")};
+    }
+    case "ponytail": return {
+      back:`<path d="${blob(46)}" fill="${F}"/><path d="M ${cx+13} 14 Q ${cx+31} 26 ${cx+27} 74 Q ${cx+25} 88 ${cx+19} 84 Q ${cx+22} 44 ${cx+10} 24 Z" fill="${F}"/>`,
+      front:`<path d="${cap}" fill="${F}"/>`};
+    case "bun": return {
+      back:`<path d="${blob(46)}" fill="${F}"/>`,
+      front:`<circle cx="${cx}" cy="9" r="7.5" fill="${F}"/><path d="${cap}" fill="${F}"/>`};
+    default: return {
+      back:`<path d="M ${cx-21} 52 Q ${cx-24} 12 ${cx} 12 Q ${cx+24} 12 ${cx+21} 52 Q ${cx+13} 40 ${cx+12} 30 Q ${cx} 20 ${cx-12} 30 Q ${cx-13} 40 ${cx-21} 52 Z" fill="${F}"/>`,
+      front:`<path d="${cap}" fill="${F}"/>`};
+  }
+}
+function draw(){
+  const t = (k,lo,hi)=> lo + (S[k]/100)*(hi-lo);
+  const shW = t("shoulders",26,58), chW = t("chest",24,56), waW = t("waist",18,52),
+        hiW = t("hips",24,62), thW = t("thighs",7,20), buildF = 0.82 + (S.build/100)*0.36;
+  const cx=100, ySh=58, yCh=86, yWa=128, yHi=152, yLeg=326;
+  const W = w => w*buildF;
+  const skin = SKIN_FILL[band(S.skinTone)];
+  const dress = byKey(DRESSES,S.dress), top = byKey(TOPS,S.top);
+  const wearingDress = S.dress!=="none";
+  const sleeveMode = wearingDress ? dress.sleeve : top.sleeve;
+  const sleeveFill = wearingDress ? dress.fill : top.fill;
+  const tw = w => W(w) * (wearingDress ? 1 : top.sw);
+  const tdy = wearingDress ? 0 : top.dy;
+  const torsoD = `M ${cx-tw(shW)/2} ${ySh+tdy}
+    Q ${cx-tw(chW)/2-4} ${yCh} ${cx-tw(chW)/2} ${yCh+8}
+    Q ${cx-tw(waW)/2-3} ${yWa-14} ${cx-tw(waW)/2} ${yWa}
+    Q ${cx-tw(hiW)/2-4} ${yHi-8} ${cx-tw(hiW)/2} ${yHi}
+    L ${cx+tw(hiW)/2} ${yHi}
+    Q ${cx+tw(hiW)/2+4} ${yHi-8} ${cx+tw(waW)/2} ${yWa}
+    Q ${cx+tw(waW)/2+3} ${yWa-14} ${cx+tw(chW)/2} ${yCh+8}
+    Q ${cx+tw(chW)/2+4} ${yCh} ${cx+tw(shW)/2} ${ySh+tdy}
+    Q ${cx} ${ySh+tdy-8} ${cx-tw(shW)/2} ${ySh+tdy} Z`;
+  const legW = W(thW), gap = 3;
+  const legsD = `M ${cx-W(hiW)/2} ${yHi}
+    L ${cx+W(hiW)/2} ${yHi}
+    L ${cx+gap+legW} ${yLeg} L ${cx+gap} ${yLeg}
+    L ${cx} ${yHi+34}
+    L ${cx-gap} ${yLeg} L ${cx-gap-legW} ${yLeg} Z`;
+  $("skinLegs").setAttribute("d", legsD);
+  $("skinLegs").setAttribute("fill", skin);
+  // bottoms
+  const bp = $("bottomPath"), sp = $("skirtPath"), sd = $("skirtDetail"), bd = $("bottomDetail");
+  bp.setAttribute("d",""); sp.setAttribute("d",""); sd.innerHTML=""; bd.innerHTML="";
+  $("clipSkirtPath").setAttribute("d","");
+  if(!wearingDress){
+    if(S.bottom==="jeans" || S.bottom==="leggings" || S.bottom==="khaki"){
+      bp.setAttribute("d", legsD);
+      bp.setAttribute("fill", S.bottom==="jeans" ? "#3d5a80" : S.bottom==="leggings" ? "#26221d" : "#c2b28a");
+      if(S.bottom==="jeans"){
+        bd.innerHTML = `<path d="M ${cx-W(hiW)/4-6} ${yHi+4} q 6 8 12 2 M ${cx+W(hiW)/4-6} ${yHi+4} q 6 8 12 2" stroke="#2c4258" stroke-width="1.6" fill="none"/>`;
+      }
+    } else if(S.bottom==="shorts"){
+      bp.setAttribute("d", `M ${cx-W(hiW)/2} ${yHi-4}
+        L ${cx+W(hiW)/2} ${yHi-4}
+        L ${cx+gap+legW} 202 L ${cx+gap} 202
+        L ${cx} ${yHi+26}
+        L ${cx-gap} 202 L ${cx-gap-legW} 202 Z`);
+      bp.setAttribute("fill", "#7a94b8");
+    } else {
+      const isPlaid = S.bottom==="plaid";
+      const hemY = isPlaid ? 250 : 256, hemHalf = W(hiW)/2 + (isPlaid ? 16 : 13), topHalf = tw(waW)/2 + 3;
+      const skirtD = `M ${cx-topHalf} ${yWa-2} L ${cx+topHalf} ${yWa-2}
+        L ${cx+hemHalf} ${hemY} Q ${cx} ${hemY+6} ${cx-hemHalf} ${hemY} Z`;
+      sp.setAttribute("d", skirtD);
+      sp.setAttribute("fill", isPlaid ? "#8a3b34" : "#3d5a80");
+      $("clipSkirtPath").setAttribute("d", skirtD);
+      if(isPlaid){
+        let lines = "";
+        for(let x=cx-64; x<=cx+64; x+=11) lines += `<line x1="${x}" y1="120" x2="${x}" y2="262" stroke="rgba(255,255,255,0.18)" stroke-width="3"/>`;
+        for(let y=134; y<=258; y+=11) lines += `<line x1="30" y1="${y}" x2="170" y2="${y}" stroke="rgba(0,0,0,0.16)" stroke-width="2"/>`;
+        sd.innerHTML = lines;
+      } else {
+        sd.innerHTML = `<line x1="${cx}" y1="${yWa}" x2="${cx}" y2="252" stroke="#2c4258" stroke-width="1.6"/>`;
+      }
+    }
+  }
+  // shoes
+  const lx1 = cx-gap-legW/2, lx2 = cx+gap+legW/2;
+  let shoes = "";
+  if(S.shoes==="boots"){
+    [lx1,lx2].forEach(lx=>{
+      shoes += `<path d="M ${lx-legW/2-2} 284 L ${lx+legW/2+2} 284 L ${lx+legW/2+2} 322 L ${lx+11} 322 L ${lx+11} 336 L ${lx-11} 336 L ${lx-11} 322 L ${lx-legW/2-2} 322 Z" fill="#7a4a28"/>`;
+    });
+  } else if(S.shoes==="flats"){
+    [lx1,lx2].forEach(lx=>{ shoes += `<path d="M ${lx-10} 336 Q ${lx-11} 322 ${lx} 322 Q ${lx+11} 322 ${lx+10} 336 Z" fill="#2e2a26"/>`; });
+  } else if(S.shoes==="sandals"){
+    [lx1,lx2].forEach(lx=>{
+      shoes += `<ellipse cx="${lx}" cy="329" rx="9" ry="5" fill="${skin}"/><rect x="${lx-10}" y="333" width="20" height="3.5" rx="1.5" fill="#b08954"/><path d="M ${lx-7} 325 L ${lx+7} 331 M ${lx+7} 325 L ${lx-7} 331" stroke="#7a4a28" stroke-width="1.6"/>`;
+    });
+  } else {
+    [lx1,lx2].forEach(lx=>{
+      shoes += `<path d="M ${lx-11} 336 L ${lx-11} 326 Q ${lx-11} 319 ${lx-3} 319 L ${lx+6} 319 Q ${lx+11} 319 ${lx+11} 326 L ${lx+11} 336 Z" fill="#f0ede6"/><rect x="${lx-11}" y="332" width="22" height="4" fill="#d8d2c4"/>`;
+    });
+  }
+  $("shoesG").innerHTML = shoes;
+  // dress / top
+  const dp = $("dressPath"), tp = $("topPath"), dd = $("dressDetail"), td = $("topDetail");
+  dp.setAttribute("d",""); tp.setAttribute("d",""); dd.innerHTML=""; td.innerHTML="";
+  $("clipDressPath").setAttribute("d",""); $("clipTopPath").setAttribute("d","");
+  if(wearingDress){
+    const hemHalf = W(hiW)/2 + dress.flare;
+    const dressD = `M ${cx-W(shW)/2} ${ySh}
+      Q ${cx-W(chW)/2-4} ${yCh} ${cx-W(chW)/2} ${yCh+8}
+      Q ${cx-W(waW)/2-3} ${yWa-14} ${cx-W(waW)/2} ${yWa}
+      Q ${cx-hemHalf} ${dress.hem-26} ${cx-hemHalf} ${dress.hem}
+      Q ${cx} ${dress.hem+7} ${cx+hemHalf} ${dress.hem}
+      Q ${cx+hemHalf} ${dress.hem-26} ${cx+W(waW)/2} ${yWa}
+      Q ${cx+W(waW)/2+3} ${yWa-14} ${cx+W(chW)/2} ${yCh+8}
+      Q ${cx+W(chW)/2+4} ${yCh} ${cx+W(shW)/2} ${ySh}
+      Q ${cx} ${ySh-10} ${cx-W(shW)/2} ${ySh} Z`;
+    dp.setAttribute("d", dressD);
+    dp.setAttribute("fill", dress.fill);
+    $("clipDressPath").setAttribute("d", dressD);
+    if(S.dress==="sundress"){
+      const cols = ["#c46a8a","#86a05e","#d9a94e"];
+      let dots = "";
+      for(let i=0;i<30;i++){
+        const dx = cx + ((i*37)%76)-38, dy = 68 + ((i*53)%178);
+        dots += `<circle cx="${dx}" cy="${dy}" r="${2+(i%3)*0.8}" fill="${cols[i%3]}"/>`;
+      }
+      dd.innerHTML = dots;
+    } else if(S.dress==="redwrap"){
+      dd.innerHTML = `<path d="M ${cx-W(chW)/4} ${yCh-2} Q ${cx} ${yWa-16} ${cx+W(waW)/3} ${yWa+8}" stroke="#7e1f16" stroke-width="2.4" fill="none"/><rect x="${cx+W(waW)/3-3}" y="${yWa+2}" width="7" height="7" fill="#7e1f16"/>`;
+    } else if(S.dress==="gown"){
+      dd.innerHTML = `<path d="M ${cx-6} ${ySh+16} Q ${cx-10} ${yWa} ${cx-14} ${dress.hem-8}" stroke="#3a3644" stroke-width="3" fill="none" opacity="0.7"/>`;
+    }
+  } else {
+    tp.setAttribute("d", torsoD);
+    tp.setAttribute("fill", S.top==="jacket" ? "#e8e2d4" : top.fill);
+    $("clipTopPath").setAttribute("d", torsoD);
+    if(S.top==="tee"){
+      let stripes = "";
+      for(let y=72; y<=140; y+=16) stripes += `<rect x="${cx-70}" y="${y}" width="140" height="7" fill="#33526e"/>`;
+      td.innerHTML = stripes;
+    } else if(S.top==="blouse"){
+      let btns = "";
+      for(let y=72; y<=142; y+=11) btns += `<circle cx="${cx}" cy="${y}" r="1.3" fill="#cbbfa5"/>`;
+      td.innerHTML = `<path d="M ${cx-10} ${ySh-2} L ${cx} ${ySh+12} L ${cx+10} ${ySh-2} L ${cx+5} ${ySh-6} L ${cx} ${ySh+2} L ${cx-5} ${ySh-6} Z" fill="#ffffff" stroke="#ddd3bd"/>` + btns;
+    } else if(S.top==="jacket"){
+      const panel = side => `M ${cx+side*tw(shW)/2} ${ySh}
+        Q ${cx+side*(tw(chW)/2+4)} ${yCh} ${cx+side*tw(chW)/2} ${yCh+8}
+        Q ${cx+side*(tw(waW)/2+3)} ${yWa-14} ${cx+side*tw(waW)/2} ${yWa}
+        Q ${cx+side*(tw(hiW)/2+4)} ${yHi-8} ${cx+side*tw(hiW)/2} ${yHi}
+        L ${cx+side*8} ${yHi}
+        Q ${cx+side*12} ${yWa} ${cx+side*7} ${yCh+10}
+        Q ${cx+side*5} ${ySh+6} ${cx+side*9} ${ySh} Z`;
+      td.innerHTML = `<path d="${panel(-1)}" fill="#3d5a80"/><path d="${panel(1)}" fill="#3d5a80"/>`;
+    }
+  }
+  // tote bag
+  const hx = cx + (W(hiW)/2 + 12);
+  $("toteG").innerHTML = S.accessories.includes("tote")
+    ? `<path d="M ${cx+W(shW)/2-2} ${ySh+4} L ${hx+16} 148" stroke="#8a6a44" stroke-width="3" fill="none"/><rect x="${hx+3}" y="148" width="27" height="25" rx="3" fill="#c8a97e" stroke="#a8895c"/>`
+    : "";
+  // arms + sleeves
+  const arm = (side, frac) => {
+    const sx = cx + side*W(shW)/2, hX = cx + side*(W(hiW)/2 + 12);
+    const A=[sx,ySh], B=[hX,yWa+22], C=[hX-side*7,yWa+24], D=[sx-side*4,ySh+16];
+    const L=(P,Q)=>[P[0]+(Q[0]-P[0])*frac, P[1]+(Q[1]-P[1])*frac];
+    const B2=L(A,B), C2=L(D,C);
+    return `M ${A[0]} ${A[1]} L ${B2[0]} ${B2[1]} L ${C2[0]} ${C2[1]} L ${D[0]} ${D[1]} Z`;
+  };
+  $("armSkinL").setAttribute("d", arm(-1,1)); $("armSkinL").setAttribute("fill", skin);
+  $("armSkinR").setAttribute("d", arm(1,1));  $("armSkinR").setAttribute("fill", skin);
+  const sFrac = sleeveMode==="long" ? 1 : sleeveMode==="short" ? 0.45 : 0;
+  $("sleeveL").setAttribute("d", sFrac ? arm(-1,sFrac) : "");
+  $("sleeveR").setAttribute("d", sFrac ? arm(1,sFrac) : "");
+  $("sleeveL").setAttribute("fill", sleeveFill); $("sleeveR").setAttribute("fill", sleeveFill);
+  $("head").setAttribute("fill", skin);
+  $("handL").setAttribute("fill", skin); $("handR").setAttribute("fill", skin);
+  $("handL").setAttribute("cx", cx-(W(hiW)/2+9)); $("handL").setAttribute("cy", yWa+28);
+  $("handR").setAttribute("cx", cx+(W(hiW)/2+9)); $("handR").setAttribute("cy", yWa+28);
+  // belt
+  $("beltG").innerHTML = S.accessories.includes("belt")
+    ? `<path d="M ${cx-W(waW)/2-3} ${yWa-4} L ${cx+W(waW)/2+3} ${yWa-4} L ${cx+W(waW)/2+1} ${yWa+5} L ${cx-W(waW)/2-1} ${yWa+5} Z" fill="#6e4a2f"/><rect x="${cx-4}" y="${yWa-3}" width="8" height="8" fill="#c9a227"/>`
+    : "";
+  // hair
+  const hairFill = S.hairColor || ETH[S.ethnicity].hair;
+  const hs = hairSVG(hairFill);
+  $("hairBack").innerHTML = hs.back;
+  $("hairFront").innerHTML = hs.front;
+  // scarf + necklace + hats + earrings
+  $("scarfG").innerHTML = S.accessories.includes("scarf")
+    ? `<path d="M 104 58 L 115 60 L 111 100 L 100 98 Z" fill="#bf4e24"/><path d="M 86 49 Q 100 58 114 49 L 114 60 Q 100 67 86 60 Z" fill="#bf4e24"/>`
+    : "";
+  let pearls = "";
+  if(S.accessories.includes("necklace")){
+    [25,51,77,103,129,155].forEach(a=>{
+      const r = a*Math.PI/180;
+      pearls += `<circle cx="${cx+14*Math.cos(r)}" cy="${53+12*Math.sin(r)}" r="1.7" fill="#f2ead8" stroke="#d8cbb2" stroke-width="0.5"/>`;
+    });
+  }
+  $("necklaceG").innerHTML = pearls;
+  let hat = "";
+  if(S.accessories.includes("sunhat")){
+    hat = `<ellipse cx="100" cy="21" rx="31" ry="6.5" fill="#e6cb84" stroke="#c9a959"/><path d="M 86 21 Q 86 5 100 5 Q 114 5 114 21 Z" fill="#e6cb84" stroke="#c9a959"/><path d="M 86 19 Q 100 14 114 19 L 114 15.5 Q 100 10.5 86 15.5 Z" fill="#b3392e"/>`;
+  } else if(S.accessories.includes("cowboyhat")){
+    hat = `<ellipse cx="100" cy="21" rx="27" ry="5.5" fill="#7a4a28"/><path d="M 88 21 Q 87 4 94 7 Q 100 11 106 7 Q 113 4 112 21 Q 100 17 88 21 Z" fill="#8a5a30"/>`;
+  }
+  $("hatG").innerHTML = hat;
+  const earOn = S.accessories.includes("earrings");
+  $("earL").style.display = earOn ? "" : "none";
+  $("earR").style.display = earOn ? "" : "none";
+  const hScale = 0.88 + (S.height/100)*0.24;
+  $("bodyAll").setAttribute("transform", `translate(0 ${340-340*hScale}) scale(1 ${hScale})`);
+  $("spec").value = specText();
+  const outfitName = wearingDress ? dress.label : top.label + " + " + byKey(BOTTOMS,S.bottom).label;
+  $("caption").textContent = ETH[S.ethnicity].label + " · skin tone " + S.skinTone + " · chest " + S.chest + " · " + outfitName;
+  $("hairColorName").textContent = "— " + S.hairColorName;
+  SLIDERS.forEach(([k])=>{ const el=$("v-"+k); if(el) el.textContent = S[k]; });
+}
+const pickerCfgs = [];
+function refreshPickers(){
+  pickerCfgs.forEach(({el,get})=>{
+    const cur = get();
+    [...el.children].forEach(b=>{
+      const k = b.dataset.k;
+      b.setAttribute("aria-pressed", Array.isArray(cur) ? cur.includes(k) : cur===k);
+    });
+  });
+  const dim = S.dress!=="none" ? "0.45" : "1";
+  $("rowTop").style.opacity = dim; $("rowBottom").style.opacity = dim;
+}
+function makePicker(elId, options, get, set, isSwatch){
+  const el = $(elId);
+  options.forEach(o=>{
+    const b = document.createElement("button");
+    b.dataset.k = o.key;
+    if(isSwatch){ b.className = "sw"; b.style.background = o.hex; b.title = o.name; b.setAttribute("aria-label", o.name); }
+    else b.textContent = o.label;
+    b.onclick = ()=>{ set(o.key); refreshPickers(); draw(); };
+    el.appendChild(b);
+  });
+  pickerCfgs.push({el, get});
+}
+function buildUI(){
+  makePicker("ethPicker", Object.entries(ETH).map(([key,e])=>({key, label:e.label})), ()=>S.ethnicity, key=>{
+    S.ethnicity = key;
+    const e = ETH[key];
+    S.skinTone = e.tone; $("in-skinTone").value = e.tone;
+    S.hairStyle = e.style; S.hairColor = null; S.hairColorName = e.colorName;
+  });
+  const wrap = $("sliders");
+  SLIDERS.forEach(([k,label])=>{
+    const row=document.createElement("div"); row.className="slider-row";
+    row.innerHTML = `<label>${label} <span id="v-${k}">${S[k]}</span></label>
+      <input type="range" min="0" max="100" value="${S[k]}" id="in-${k}">`;
+    wrap.appendChild(row);
+    row.querySelector("input").addEventListener("input", ev=>{ S[k]=+ev.target.value; draw(); });
+  });
+  makePicker("pkHairStyle", HAIR_STYLES, ()=>S.hairStyle, key=>{ S.hairStyle = key; });
+  makePicker("pkHairColor", HAIR_COLORS.map(c=>({key:c.hex, hex:c.hex, name:c.name})), ()=>S.hairColor, hex=>{
+    S.hairColor = hex; S.hairColorName = HAIR_COLORS.find(c=>c.hex===hex).name;
+  }, true);
+  makePicker("pkTop", TOPS, ()=>S.top, key=>{ S.top = key; S.dress = "none"; });
+  makePicker("pkBottom", BOTTOMS, ()=>S.bottom, key=>{ S.bottom = key; S.dress = "none"; });
+  makePicker("pkDress", DRESSES, ()=>S.dress, key=>{ S.dress = key; });
+  makePicker("pkShoes", SHOES, ()=>S.shoes, key=>{ S.shoes = key; });
+  makePicker("pkAcc", ACCESSORIES, ()=>S.accessories, key=>{
+    S.accessories = S.accessories.includes(key) ? S.accessories.filter(a=>a!==key) : [...S.accessories, key];
+  });
+}
+function renderPresets(){
+  const list = JSON.parse(localStorage.getItem("closetPresets")||"[]");
+  $("presets").innerHTML = list.map((pr,i)=>
+    `<div><span>${pr.name}</span><span>
+      <button data-load="${i}">Load</button><button data-del="${i}">Delete</button></span></div>`).join("");
+  $("presets").querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{
+    S = {...cloneState(DEFAULTS), ...cloneState(list[+b.dataset.load].values)}; syncInputs(); refreshPickers(); draw(); });
+  $("presets").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    list.splice(+b.dataset.del,1); localStorage.setItem("closetPresets", JSON.stringify(list)); renderPresets(); });
+}
+function syncInputs(){ SLIDERS.forEach(([k])=>{ $("in-"+k).value=S[k]; }); }
+$("copyBtn").onclick = async ()=>{ await navigator.clipboard.writeText($("spec").value);
+  $("copyBtn").textContent="Copied"; setTimeout(()=>$("copyBtn").textContent="Copy spec",1500); };
+$("resetBtn").onclick = ()=>{ S = cloneState(DEFAULTS); syncInputs(); refreshPickers(); draw(); };
+$("saveBtn").onclick = ()=>{ const name = prompt("Preset name:");
+  if(!name) return;
+  const list = JSON.parse(localStorage.getItem("closetPresets")||"[]");
+  list.unshift({name, values:cloneState(S)}); localStorage.setItem("closetPresets", JSON.stringify(list)); renderPresets(); };
+buildUI(); refreshPickers(); draw(); renderPresets();
+</script>
+</body>
+</html>
