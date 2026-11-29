@@ -94,6 +94,8 @@
   <section>
     <div class="card">
       <h2>Body</h2>
+      <div class="wlabel">Gender</div>
+      <div class="picker" id="genderPicker"></div>
       <div class="wlabel">Ethnicity</div>
       <div class="picker" id="ethPicker"></div>
       <div id="sliders"></div>
@@ -104,10 +106,10 @@
       <div class="wrow"><div class="wlabel">Hair color <span id="hairColorName" style="color:var(--muted); font-weight:400"></span></div><div class="picker" id="pkHairColor"></div></div>
       <div class="wrow" id="rowTop"><div class="wlabel">Top</div><div class="picker" id="pkTop"></div></div>
       <div class="wrow" id="rowBottom"><div class="wlabel">Bottom</div><div class="picker" id="pkBottom"></div></div>
-      <div class="wrow"><div class="wlabel">Dress</div><div class="picker" id="pkDress"></div></div>
+      <div class="wrow" id="rowDress"><div class="wlabel">Dress</div><div class="picker" id="pkDress"></div></div>
       <div class="wrow"><div class="wlabel">Shoes</div><div class="picker" id="pkShoes"></div></div>
       <div class="wrow"><div class="wlabel">Accessories</div><div class="picker" id="pkAcc"></div></div>
-      <p class="note">Picking a dress hides the top and bottom; picking a top or a bottom clears the dress. Hats sit over any hairstyle, and she keeps her glasses.</p>
+      <p class="note">Picking a dress hides the top and bottom; picking a top or a bottom clears the dress. The dress rack is female-only: switch to Male and the dress is put away (your pick is kept, and it comes back when you switch back). Hats sit over any hairstyle, and the glasses stay on either way.</p>
     </div>
     <div class="card" style="margin-top:16px">
       <h2>Spec</h2>
@@ -132,6 +134,7 @@ const BANDS = {
   shoulders:["narrow, sloping shoulders","narrow shoulders","average shoulders","broad shoulders","very broad shoulders"],
   thighs:   ["very slim thighs","slim thighs","average thighs","full thighs","very thick, powerful thighs"]
 };
+const BANDS_CHEST_MALE = ["a flat, narrow chest","a lean chest","an average chest","a broad chest","a broad, muscular chest"];
 const SKIN = ["fair skin","light skin","medium skin","medium brown skin","deep brown skin"];
 const SKIN_FILL = ["#f6ddc8","#eec39f","#d69c66","#a96b3f","#6f4125"];
 const ETH = {
@@ -146,6 +149,18 @@ const ETH = {
   "pacific-islander": {label:"Pacific Islander", open:"adult Pacific Islander woman in her late 20s", hair:"#17110d", tone:65, style:"wavy",     colorName:"dark",       hairVerbatim:"shoulder-length dark wavy hair",               tail:"dark brown eyes"},
   "mixed":            {label:"Mixed",            open:"adult mixed-race woman in her late 20s",       hair:"#2c1c12", tone:45, style:"wavy",     colorName:"dark-brown", hairVerbatim:"shoulder-length dark-brown wavy hair",         tail:"dark brown eyes"}
 };
+const ETH_M = {
+  "white":            {open:"adult white man in his late 20s",            style:"shortwavy",     hairVerbatim:"short dark-brown wavy hair",    tail:"warm brown eyes, freckles across his nose and cheeks"},
+  "black":            {open:"adult Black man in his late 20s",            style:"shortcoily",    hairVerbatim:"short dark coily hair",         tail:"dark brown eyes"},
+  "south-asian":      {open:"adult South Asian man in his late 20s",      style:"shortwavy",     hairVerbatim:"short black wavy hair",         tail:"dark brown eyes"},
+  "east-asian":       {open:"adult East Asian man in his late 20s",       style:"shortstraight", hairVerbatim:"short straight black hair",     tail:"dark brown eyes"},
+  "southeast-asian":  {open:"adult Southeast Asian man in his late 20s",  style:"shortwavy",     hairVerbatim:"short dark-brown wavy hair",    tail:"dark brown eyes"},
+  "hispanic-latina":  {open:"adult Hispanic man in his late 20s",         style:"shortwavy",     hairVerbatim:"short dark-brown wavy hair",    tail:"dark brown eyes"},
+  "middle-eastern":   {open:"adult Middle Eastern man in his late 20s",   style:"shortwavy",     hairVerbatim:"short dark-brown wavy hair",    tail:"dark brown eyes"},
+  "indigenous":       {open:"adult Indigenous man in his late 20s",       style:"shortstraight", hairVerbatim:"short straight black hair",     tail:"dark brown eyes"},
+  "pacific-islander": {open:"adult Pacific Islander man in his late 20s", style:"shortwavy",     hairVerbatim:"short dark wavy hair",          tail:"dark brown eyes"},
+  "mixed":            {open:"adult mixed-race man in his late 20s",       style:"shortwavy",     hairVerbatim:"short dark-brown wavy hair",    tail:"dark brown eyes"}
+};
 const SLIDERS = [
   ["height","Height"],["build","Build"],["chest","Chest"],["waist","Waist"],
   ["hips","Hips"],["shoulders","Shoulders"],["thighs","Thighs"],["skinTone","Skin tone"]
@@ -153,6 +168,10 @@ const SLIDERS = [
 const HAIR_STYLES = [
   {key:"wavy", label:"Wavy"}, {key:"straight", label:"Straight"}, {key:"coily", label:"Coily"},
   {key:"ponytail", label:"Ponytail"}, {key:"bun", label:"Bun"}
+];
+const HAIR_STYLES_M = [
+  {key:"shortwavy", label:"Short wavy"}, {key:"shortstraight", label:"Short straight"}, {key:"shortcoily", label:"Short coily"},
+  {key:"crop", label:"Short crop"}, {key:"buzz", label:"Buzz cut"}, {key:"bald", label:"Bald"}
 ];
 const HAIR_COLORS = [
   {name:"black", hex:"#17110d"}, {name:"dark-brown", hex:"#3a2a20"}, {name:"brown", hex:"#6b4429"},
@@ -198,7 +217,7 @@ const ACCESSORIES = [
   {key:"belt",      label:"Belt",              phrase:"leather belt"}
 ];
 const DEFAULTS = {height:50, build:50, chest:24, waist:45, hips:55, shoulders:50, thighs:50, skinTone:15,
-  ethnicity:"white", hairStyle:"wavy", hairColor:null, hairColorName:"dark-brown",
+  gender:"female", ethnicity:"white", hairStyle:"wavy", hairStyleM:"shortwavy", hairColor:null, hairColorName:"dark-brown",
   top:"red", bottom:"jeans", dress:"none", shoes:"sneakers", accessories:["earrings"]};
 let S = {...DEFAULTS, accessories:[...DEFAULTS.accessories]};
 const $ = id => document.getElementById(id);
@@ -208,6 +227,17 @@ const cloneState = st => ({...st, accessories:[...(st.accessories||["earrings"])
 
 function hairPhrase(){
   const e = ETH[S.ethnicity];
+  if(S.gender==="male"){
+    const m = ETH_M[S.ethnicity];
+    if(S.hairStyleM==="bald") return "bald head";
+    if(S.hairStyleM===m.style && S.hairColorName===e.colorName) return m.hairVerbatim;
+    const c = S.hairColorName;
+    if(S.hairStyleM==="buzz") return c + " hair in a buzz cut";
+    if(S.hairStyleM==="crop") return c + " hair in a short crop";
+    if(S.hairStyleM==="shortstraight") return "short straight " + c + " hair";
+    if(S.hairStyleM==="shortcoily") return "short " + c + " coily hair";
+    return "short " + c + " wavy hair";
+  }
   if(S.hairStyle===e.style && S.hairColorName===e.colorName) return e.hairVerbatim;
   const c = S.hairColorName;
   if(S.hairStyle==="ponytail") return c + " hair in a high ponytail";
@@ -216,7 +246,7 @@ function hairPhrase(){
 }
 function outfitPhrase(){
   const parts = [];
-  if(S.dress!=="none"){ parts.push(byKey(DRESSES,S.dress).phrase); }
+  if(S.gender!=="male" && S.dress!=="none"){ parts.push(byKey(DRESSES,S.dress).phrase); }
   else { parts.push(byKey(TOPS,S.top).phrase, byKey(BOTTOMS,S.bottom).phrase); }
   parts.push(byKey(SHOES,S.shoes).phrase);
   ACCESSORIES.forEach(a=>{ if(S.accessories.includes(a.key)) parts.push(a.phrase); });
@@ -224,12 +254,13 @@ function outfitPhrase(){
 }
 function specText(){
   const e = ETH[S.ethnicity];
+  const male = S.gender==="male";
   const skinPhrase = S.ethnicity==="white" && S.skinTone<20
-    ? "fair skin with freckles across her nose and cheeks" : SKIN[band(S.skinTone)];
+    ? (male ? "fair skin with freckles across his nose and cheeks" : "fair skin with freckles across her nose and cheeks") : SKIN[band(S.skinTone)];
   const parts = [
-    e.open, skinPhrase, hairPhrase() + ", " + e.tail,
+    male ? ETH_M[S.ethnicity].open : e.open, skinPhrase, hairPhrase() + ", " + (male ? ETH_M[S.ethnicity].tail : e.tail),
     "black-rimmed glasses, gentle smile",
-    BANDS.height[band(S.height)], BANDS.build[band(S.build)], BANDS.chest[band(S.chest)],
+    BANDS.height[band(S.height)], BANDS.build[band(S.build)], male ? BANDS_CHEST_MALE[band(S.chest)] : BANDS.chest[band(S.chest)],
     BANDS.waist[band(S.waist)], BANDS.hips[band(S.hips)], BANDS.shoulders[band(S.shoulders)],
     BANDS.thighs[band(S.thighs)],
     outfitPhrase(),
@@ -241,7 +272,27 @@ function hairSVG(F){
   const cx=100;
   const cap = `M ${cx-17} 30 Q ${cx-16} 13 ${cx} 13 Q ${cx+16} 13 ${cx+17} 30 Q ${cx+8} 22 ${cx} 22 Q ${cx-8} 22 ${cx-17} 30 Z`;
   const blob = (bot,inner) => `M ${cx-19} ${bot} Q ${cx-22} 10 ${cx} 10 Q ${cx+22} 10 ${cx+19} ${bot} Q ${cx+12} 34 ${cx+11} 26 Q ${cx} 18 ${cx-11} 26 Q ${cx-12} 34 ${cx-19} ${bot} Z`;
-  switch(S.hairStyle){
+  const styleKey = S.gender==="male" ? S.hairStyleM : S.hairStyle;
+  switch(styleKey){
+    case "bald": return { back:"", front:"" };
+    case "buzz": return {
+      back:"",
+      front:`<path d="M ${cx-15.5} 31 Q ${cx-15} 15 ${cx} 14.5 Q ${cx+15} 15 ${cx+15.5} 31 Q ${cx+8} 25.5 ${cx} 25.5 Q ${cx-8} 25.5 ${cx-15.5} 31 Z" fill="${F}"/>`};
+    case "crop": return {
+      back:"",
+      front:`<path d="M ${cx-16.5} 28 Q ${cx-15.5} 12.5 ${cx} 12.5 Q ${cx+15.5} 12.5 ${cx+16.5} 28 Q ${cx+8} 21 ${cx} 21 Q ${cx-8} 21 ${cx-16.5} 28 Z" fill="${F}"/>`};
+    case "shortstraight": return {
+      back:"",
+      front:`<path d="${cap}" fill="${F}"/>`};
+    case "shortwavy": return {
+      back:"",
+      front:`<path d="M ${cx-17} 29 Q ${cx-16} 12 ${cx} 12 Q ${cx+16} 12 ${cx+17} 29 Q ${cx+12} 23 ${cx+8} 27.5 Q ${cx+4} 22.5 ${cx} 26.5 Q ${cx-4} 22.5 ${cx-8} 27.5 Q ${cx-12} 23 ${cx-17} 29 Z" fill="${F}"/>`};
+    case "shortcoily": {
+      const topC = [[85,25,5],[89,18,5.5],[96,14,5.5],[103,14,5.5],[110,18,5.5],[115,25,5]];
+      return {
+        back:"",
+        front: topC.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${F}"/>`).join("")};
+    }
     case "straight": return {
       back:`<path d="M ${cx-22} 80 C ${cx-26} 30 ${cx-20} 8 ${cx} 8 C ${cx+20} 8 ${cx+26} 30 ${cx+22} 80 C ${cx+10} 84 ${cx-10} 84 ${cx-22} 80 Z" fill="${F}"/>`,
       front:`<path d="M ${cx-17} 34 Q ${cx-17} 12 ${cx} 12 Q ${cx+17} 12 ${cx+17} 34 Q ${cx+9} 25 ${cx} 25 Q ${cx-9} 25 ${cx-17} 34 Z" fill="${F}"/>`};
@@ -271,19 +322,20 @@ function draw(){
   const W = w => w*buildF;
   const skin = SKIN_FILL[band(S.skinTone)];
   const dress = byKey(DRESSES,S.dress), top = byKey(TOPS,S.top);
-  const wearingDress = S.dress!=="none";
+  const wearingDress = S.gender!=="male" && S.dress!=="none";
   const sleeveMode = wearingDress ? dress.sleeve : top.sleeve;
   const sleeveFill = wearingDress ? dress.fill : top.fill;
   const tw = w => W(w) * (wearingDress ? 1 : top.sw);
   const tdy = wearingDress ? 0 : top.dy;
+  const cb = S.gender==="male" ? 0 : 4;
   const torsoD = `M ${cx-tw(shW)/2} ${ySh+tdy}
-    Q ${cx-tw(chW)/2-4} ${yCh} ${cx-tw(chW)/2} ${yCh+8}
+    Q ${cx-tw(chW)/2-cb} ${yCh} ${cx-tw(chW)/2} ${yCh+8}
     Q ${cx-tw(waW)/2-3} ${yWa-14} ${cx-tw(waW)/2} ${yWa}
     Q ${cx-tw(hiW)/2-4} ${yHi-8} ${cx-tw(hiW)/2} ${yHi}
     L ${cx+tw(hiW)/2} ${yHi}
     Q ${cx+tw(hiW)/2+4} ${yHi-8} ${cx+tw(waW)/2} ${yWa}
     Q ${cx+tw(waW)/2+3} ${yWa-14} ${cx+tw(chW)/2} ${yCh+8}
-    Q ${cx+tw(chW)/2+4} ${yCh} ${cx+tw(shW)/2} ${ySh+tdy}
+    Q ${cx+tw(chW)/2+cb} ${yCh} ${cx+tw(shW)/2} ${ySh+tdy}
     Q ${cx} ${ySh+tdy-8} ${cx-tw(shW)/2} ${ySh+tdy} Z`;
   const legW = W(thW), gap = 3;
   const legsD = `M ${cx-W(hiW)/2} ${yHi}
@@ -473,7 +525,8 @@ function refreshPickers(){
       b.setAttribute("aria-pressed", Array.isArray(cur) ? cur.includes(k) : cur===k);
     });
   });
-  const dim = S.dress!=="none" ? "0.45" : "1";
+  $("rowDress").style.display = S.gender==="male" ? "none" : "";
+  const dim = (S.gender!=="male" && S.dress!=="none") ? "0.45" : "1";
   $("rowTop").style.opacity = dim; $("rowBottom").style.opacity = dim;
 }
 function makePicker(elId, options, get, set, isSwatch){
@@ -489,11 +542,14 @@ function makePicker(elId, options, get, set, isSwatch){
   pickerCfgs.push({el, get});
 }
 function buildUI(){
+  makePicker("genderPicker", [{key:"female", label:"Female"}, {key:"male", label:"Male"}], ()=>S.gender, key=>{
+    S.gender = key; buildHairStyleButtons();
+  });
   makePicker("ethPicker", Object.entries(ETH).map(([key,e])=>({key, label:e.label})), ()=>S.ethnicity, key=>{
     S.ethnicity = key;
     const e = ETH[key];
     S.skinTone = e.tone; $("in-skinTone").value = e.tone;
-    S.hairStyle = e.style; S.hairColor = null; S.hairColorName = e.colorName;
+    S.hairStyle = e.style; S.hairStyleM = ETH_M[key].style; S.hairColor = null; S.hairColorName = e.colorName;
   });
   const wrap = $("sliders");
   SLIDERS.forEach(([k,label])=>{
@@ -503,7 +559,19 @@ function buildUI(){
     wrap.appendChild(row);
     row.querySelector("input").addEventListener("input", ev=>{ S[k]=+ev.target.value; draw(); });
   });
-  makePicker("pkHairStyle", HAIR_STYLES, ()=>S.hairStyle, key=>{ S.hairStyle = key; });
+  const hsEl = $("pkHairStyle");
+  function buildHairStyleButtons(){
+    hsEl.innerHTML = "";
+    const list = S.gender==="male" ? HAIR_STYLES_M : HAIR_STYLES;
+    list.forEach(o=>{
+      const b = document.createElement("button");
+      b.dataset.k = o.key; b.textContent = o.label;
+      b.onclick = ()=>{ if(S.gender==="male") S.hairStyleM = o.key; else S.hairStyle = o.key; refreshPickers(); draw(); };
+      hsEl.appendChild(b);
+    });
+  }
+  buildHairStyleButtons();
+  pickerCfgs.push({el:hsEl, get:()=> S.gender==="male" ? S.hairStyleM : S.hairStyle});
   makePicker("pkHairColor", HAIR_COLORS.map(c=>({key:c.hex, hex:c.hex, name:c.name})), ()=>S.hairColor, hex=>{
     S.hairColor = hex; S.hairColorName = HAIR_COLORS.find(c=>c.hex===hex).name;
   }, true);
